@@ -1,7 +1,11 @@
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NZWalks.API.Data;
+using NZWalks.API.Mappings;
+using NZWalks.API.Repositories;
+using AutoMapper;
 
 namespace NZWalks.API
 {
@@ -19,7 +23,8 @@ namespace NZWalks.API
             builder.Services.AddSwaggerGen();
             builder.Services.AddDbContext<NZWalksDbContext>(Options =>
                 Options.UseSqlServer(builder.Configuration.GetConnectionString("NZWalksConnectionStrings")));
-
+            builder.Services.AddScoped<IRegionRepository, SQLRegionRepository>();
+            builder.Services.AddAutoMapper(typeof(AutoMapperProfiles).Assembly);
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NZWalks.API.Data;
 using NZWalks.API.Models.Domain;
 using NZWalks.API.Models.Dto;
+using NZWalks.API.Repositories;
 
 namespace NZWalks.API.Controllers
 {
@@ -12,8 +14,14 @@ namespace NZWalks.API.Controllers
     public class RegionsController : ControllerBase
     {
         private readonly NZWalksDbContext _dbContext;
-        public RegionsController(NZWalksDbContext dbContext) {
+        private readonly IRegionRepository _regionRepository;
+        private readonly IMapper _mapper;
+
+        public RegionsController(NZWalksDbContext dbContext, IRegionRepository regionRepository, IMapper mapper) 
+        {
             _dbContext = dbContext;
+            _regionRepository = regionRepository;
+            _mapper = mapper;
         }
         /*
         [HttpGet]
@@ -26,21 +34,24 @@ namespace NZWalks.API.Controllers
         public async Task <IActionResult> GetAll()
         {
             //get data from domain models
-            var regionsDomain = await _dbContext.Regions.ToListAsync();
-            //map domain models to dto-models
-            var regionsDto = new List<RegionDto>();
-            foreach (var regionDomain in regionsDomain)
-            {
-                regionsDto.Add(new RegionDto()
-                {
-                    Id = regionDomain.Id,
-                    Name = regionDomain.Name,
-                    Code = regionDomain.Code,
-                    RegionImageUrl = regionDomain.RegionImageUrl
-
-                });
-            }
+            
+            var regionsDomain = await _regionRepository.GetAllAsync();
+            //var regionsDomain =  _dbContext.Regions.ToList();
+            var regionsDto = _mapper.Map<List<RegionDto>>(regionsDomain);
+            //foreach (var regionDomain in regionsDomain)
+            //{
+            //    regionsDto.Add(new RegionDto()
+            //    {
+            //        Id = regionDomain.Id,
+            //        Name = regionDomain.Name,
+            //        Code = regionDomain.Code,
+            //        RegionImageUrl = regionDomain.RegionImageUrl
+            //    });
+            //}
             return Ok(regionsDto);
+            
+            //map domain models to dto-models
+           
         }
 
 
@@ -51,19 +62,20 @@ namespace NZWalks.API.Controllers
         {
             //var Region = _dbContext.Regions.Find(id);
             // Get regions Domain-Model from database
-            var regionDomain = await _dbContext.Regions.FirstOrDefaultAsync(x=>x.Id==id);
+            var regionDomain = await _regionRepository.GetByIdAsync(id);
             if (regionDomain == null)
             {
                 return NotFound();
             }
             //Map region domain-model to region dto
-            var regionsDto = new RegionDto()
+            var regionsDto = _mapper.Map<RegionDto>(regionDomain);
+            /*var regionsDto = new RegionDto()
             {
                 Id = regionDomain.Id,
                 Name = regionDomain.Name,
                 Code = regionDomain.Code,
                 RegionImageUrl = regionDomain.RegionImageUrl
-            };
+            };*/
             return Ok(regionsDto);
         }
         //use post Creat a Region 
@@ -71,49 +83,53 @@ namespace NZWalks.API.Controllers
         public async Task<IActionResult> Creat([FromBody] AddRegionRequestDto addRegionRequestDto)
         {
             //Map Region Dto to Region Domain Model
-            var regionDomainModel = new Region()
+            var regionDomainModel = _mapper.Map<Region>(addRegionRequestDto);
+            /*var regionDomainModel = new Region()
             {
                 Code = addRegionRequestDto.Code,
                 Name = addRegionRequestDto.Name,
                 RegionImageUrl = addRegionRequestDto.RegionImageUrl
-            };
+            };*/
 
             //Use Domain Model to Creat Region
-            await _dbContext.Regions.AddAsync(regionDomainModel);
-            await _dbContext.SaveChangesAsync();
+            await _regionRepository.CreatAsync(regionDomainModel);
             //Map Domain Model back to Dto
-            var regionsDto = new RegionDto()
-            {
-                Id = regionDomainModel.Id,
-                Name = regionDomainModel.Name,
-                Code = regionDomainModel.Code,
-                RegionImageUrl = regionDomainModel.RegionImageUrl
-            };
+            var regionsDto =_mapper.Map<RegionDto>(regionDomainModel);
+            //var regionsDto = new RegionDto()
+            //{
+            //    Id = regionDomainModel.Id,
+            //    Name = regionDomainModel.Name,
+            //    Code = regionDomainModel.Code,
+            //    RegionImageUrl = regionDomainModel.RegionImageUrl
+            //};
             return CreatedAtAction(nameof(GetById), new { id = regionsDto.Id }, regionsDto);
         }
         [HttpPut]
         [Route("{id:Guid}")]
         public async Task<IActionResult> Update([FromBody]UpdateRegionReqestDto updateRegionReqestDto, [FromRoute] Guid id)
         {
-            //Check Region Domain Model by ID
-            var regionDomainModel = await _dbContext.Regions.FirstOrDefaultAsync(x=>x.Id==id);
-            if(regionDomainModel == null)
-            {
-                return NotFound();
-            }
+
             //Update Region Domain Model 
-            regionDomainModel.Name = updateRegionReqestDto.Name;
-            regionDomainModel.Code = updateRegionReqestDto.Code;
-            regionDomainModel.RegionImageUrl = updateRegionReqestDto.RegionImageUrl;
-            await _dbContext.SaveChangesAsync();
+            //TODO
+            var regionDomainModel = _mapper.Map<Region>(updateRegionReqestDto);
+            /*var regionDomainModel =  new Region()
+            {
+                Name = updateRegionReqestDto.Name,
+                Code = updateRegionReqestDto.Code,
+                RegionImageUrl = updateRegionReqestDto.RegionImageUrl
+            };*/
+            //Check Region Domain Model by ID
+            await _regionRepository.UpdateAsync(regionDomainModel, id);
+
             //Map Region Domain Model to Dto
-            var regionDto = new RegionDto()
+            var regionDto = _mapper.Map<RegionDto>(regionDomainModel);
+            /*var regionDto = new RegionDto()
             {
                 Id = regionDomainModel.Id,
                 Name = regionDomainModel.Name,
                 Code = regionDomainModel.Code,
                 RegionImageUrl = regionDomainModel.RegionImageUrl
-            };
+            };*/
             return Ok(regionDto);//TODO
         }
         [HttpDelete]
@@ -121,13 +137,7 @@ namespace NZWalks.API.Controllers
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             //Check if Region Exist
-            var regionDomainModel = await _dbContext.Regions.FirstOrDefaultAsync(x => x.Id == id);
-            if (regionDomainModel == null)
-            {
-                return NotFound();
-            }
-            _dbContext.Regions.Remove(regionDomainModel);
-            await _dbContext.SaveChangesAsync();
+            var regionDomainModel = await _regionRepository.DeleteAsync(id);
             //If you want return deleted items back to Dto,do following:
             var regionDto = new RegionDto()
             {
