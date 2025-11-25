@@ -24,6 +24,7 @@ namespace NZWalks.API
             builder.Services.AddDbContext<NZWalksDbContext>(Options =>
                 Options.UseSqlServer(builder.Configuration.GetConnectionString("NZWalksConnectionStrings")));
             builder.Services.AddScoped<IRegionRepository, SQLRegionRepository>();
+            builder.Services.AddScoped<IWalkRepository, SQLWalkRepository>();
             builder.Services.AddAutoMapper(typeof(AutoMapperProfiles).Assembly);
             var app = builder.Build();
 

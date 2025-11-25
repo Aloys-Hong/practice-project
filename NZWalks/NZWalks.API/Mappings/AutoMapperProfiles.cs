@@ -9,8 +9,13 @@ namespace NZWalks.API.Mappings
         public AutoMapperProfiles() {
             CreateMap<Region, RegionDto>().ReverseMap();
             CreateMap<Region, AddRegionRequestDto>().ReverseMap();
-            CreateMap<Region,UpdateRegionReqestDto>().ReverseMap();
+            CreateMap<Region,UpdateRegionRequestDto>().ReverseMap();
             //TODO
+
+            /******************************/
+            CreateMap<Walk,AddWalkRequestDto>().ReverseMap();
+            CreateMap<Walk,WalkDto>().ReverseMap();
+            CreateMap<DifficultyDto,Difficulty>().ReverseMap();
         }
     }
 }

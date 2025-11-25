@@ -49,11 +49,8 @@ namespace NZWalks.API.Controllers
             //    });
             //}
             return Ok(regionsDto);
-            
             //map domain models to dto-models
-           
         }
-
 
         //GET SINGLE REGION BY ID
         [HttpGet]
