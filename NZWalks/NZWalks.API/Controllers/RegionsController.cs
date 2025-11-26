@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NZWalks.API.CustomActionFilters;
 using NZWalks.API.Data;
 using NZWalks.API.Models.Domain;
 using NZWalks.API.Models.Dto;
@@ -77,6 +78,7 @@ namespace NZWalks.API.Controllers
         }
         //use post Creat a Region 
         [HttpPost]
+        [ValidateModel]
         public async Task<IActionResult> Creat([FromBody] AddRegionRequestDto addRegionRequestDto)
         {
             //Map Region Dto to Region Domain Model
@@ -91,7 +93,7 @@ namespace NZWalks.API.Controllers
             //Use Domain Model to Creat Region
             await _regionRepository.CreatAsync(regionDomainModel);
             //Map Domain Model back to Dto
-            var regionsDto =_mapper.Map<RegionDto>(regionDomainModel);
+            var regionsDto = _mapper.Map<RegionDto>(regionDomainModel);
             //var regionsDto = new RegionDto()
             //{
             //    Id = regionDomainModel.Id,
@@ -103,9 +105,9 @@ namespace NZWalks.API.Controllers
         }
         [HttpPut]
         [Route("{id:Guid}")]
-        public async Task<IActionResult> Update([FromBody]UpdateRegionReqestDto updateRegionReqestDto, [FromRoute] Guid id)
+        [ValidateModel]
+        public async Task<IActionResult> Update([FromBody]UpdateRegionRequestDto updateRegionReqestDto, [FromRoute] Guid id)
         {
-
             //Update Region Domain Model 
             //TODO
             var regionDomainModel = _mapper.Map<Region>(updateRegionReqestDto);
