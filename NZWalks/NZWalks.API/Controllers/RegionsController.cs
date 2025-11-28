@@ -30,27 +30,23 @@ namespace NZWalks.API.Controllers
             var Regions = _dbContext.Regions.ToList();
             return Ok(Regions);
         }*/
-        //Map domain to Dto
+        
+        //Get Regions 
+        //GET:/api/Regions?filterOn=Name&filterQuery=Track&&sortBy=Name&isAscending=true
         [HttpGet]
-        public async Task <IActionResult> GetAll()
+        public async Task <IActionResult> GetAll([FromQuery] string?filterOn, [FromQuery] string? filterQuery, 
+            [FromQuery] string? sortBy, [FromQuery]bool?isAscending, [FromQuery] int pageNum, [FromQuery]int pageSize)
         {
+
             //get data from domain models
-            
-            var regionsDomain = await _regionRepository.GetAllAsync();
+            var regionsDomain = await _regionRepository.GetAllAsync(filterOn,filterQuery,sortBy,
+                isAscending??true,pageNum,pageSize);
             //var regionsDomain =  _dbContext.Regions.ToList();
-            var regionsDto = _mapper.Map<List<RegionDto>>(regionsDomain);
-            //foreach (var regionDomain in regionsDomain)
-            //{
-            //    regionsDto.Add(new RegionDto()
-            //    {
-            //        Id = regionDomain.Id,
-            //        Name = regionDomain.Name,
-            //        Code = regionDomain.Code,
-            //        RegionImageUrl = regionDomain.RegionImageUrl
-            //    });
-            //}
-            return Ok(regionsDto);
             //map domain models to dto-models
+            var regionsDto = _mapper.Map<List<RegionDto>>(regionsDomain);
+            
+            return Ok(regionsDto);
+            
         }
 
         //GET SINGLE REGION BY ID
