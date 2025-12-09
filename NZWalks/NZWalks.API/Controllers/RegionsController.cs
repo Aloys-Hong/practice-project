@@ -7,11 +7,14 @@ using NZWalks.API.Data;
 using NZWalks.API.Models.Domain;
 using NZWalks.API.Models.Dto;
 using NZWalks.API.Repositories;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NZWalks.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    //[Authorize]
     public class RegionsController : ControllerBase
     {
         private readonly NZWalksDbContext _dbContext;
@@ -34,6 +37,7 @@ namespace NZWalks.API.Controllers
         //Get Regions 
         //GET:/api/Regions?filterOn=Name&filterQuery=Track&&sortBy=Name&isAscending=true
         [HttpGet]
+        [Authorize(Roles ="Reader")]
         public async Task <IActionResult> GetAll([FromQuery] string?filterOn, [FromQuery] string? filterQuery, 
             [FromQuery] string? sortBy, [FromQuery]bool?isAscending, [FromQuery] int pageNum, [FromQuery]int pageSize)
         {
@@ -52,6 +56,7 @@ namespace NZWalks.API.Controllers
         //GET SINGLE REGION BY ID
         [HttpGet]
         [Route("{id:Guid}")]
+        [Authorize(Roles = "Reader")]
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             //var Region = _dbContext.Regions.Find(id);
@@ -75,9 +80,11 @@ namespace NZWalks.API.Controllers
         //use post Creat a Region 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> Creat([FromBody] AddRegionRequestDto addRegionRequestDto)
         {
             //Map Region Dto to Region Domain Model
+
             var regionDomainModel = _mapper.Map<Region>(addRegionRequestDto);
             /*var regionDomainModel = new Region()
             {
@@ -102,6 +109,7 @@ namespace NZWalks.API.Controllers
         [HttpPut]
         [Route("{id:Guid}")]
         [ValidateModel]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> Update([FromBody]UpdateRegionRequestDto updateRegionReqestDto, [FromRoute] Guid id)
         {
             //Update Region Domain Model 
@@ -129,6 +137,7 @@ namespace NZWalks.API.Controllers
         }
         [HttpDelete]
         [Route("{id:Guid}")]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             //Check if Region Exist

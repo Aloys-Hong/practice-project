@@ -6,11 +6,14 @@ using NZWalks.API.Models.Domain;
 using NZWalks.API.Models.Dto;
 using NZWalks.API.Repositories;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NZWalks.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    //[Authorize]
     public class WalksController : ControllerBase
     {
         private readonly IMapper mapper;
@@ -26,6 +29,7 @@ namespace NZWalks.API.Controllers
         //httppost 
         [HttpPost]
         [ValidateModel]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
         {
             //Map Dto To Walk Domain Model
@@ -38,6 +42,7 @@ namespace NZWalks.API.Controllers
         }
         //get all values
         [HttpGet]
+        [Authorize(Roles ="Reader")]
         public async Task<IActionResult> GetAll()
         {
             List<Walk> walks = await walkRepository.GetWalkAllAsync();
@@ -47,6 +52,7 @@ namespace NZWalks.API.Controllers
         // get by Id
         [HttpGet]
         [Route("{id:Guid}")]
+        [Authorize(Roles ="Reader")]
         public async Task<IActionResult> GetById(Guid id)
         {
             var walkDomainModel = await walkRepository.GetWalkByIdAsync(id);
@@ -62,6 +68,7 @@ namespace NZWalks.API.Controllers
         [HttpPut]
         [Route("{id:Guid}")]
         [ValidateModel]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> UpdateWalkAsync(UpdateWalkRequestDto updateWalkRequestDto, Guid id)
         {
             //Map addWalkRequestDto to walkDomainModel
@@ -78,6 +85,7 @@ namespace NZWalks.API.Controllers
         //delete a value
         [HttpDelete]
         [Route("{id:Guid}")]
+        [Authorize(Roles ="Writer")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var deletedWalkDomainModel = await walkRepository.DeleteWalkByIdAsync(id);
