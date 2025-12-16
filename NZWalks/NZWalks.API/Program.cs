@@ -12,6 +12,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Server.HttpSys;
+using Microsoft.Extensions.FileProviders;
 namespace NZWalks.API
 {
     public class Program
@@ -23,6 +24,7 @@ namespace NZWalks.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddHttpContextAccessor();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -65,6 +67,7 @@ namespace NZWalks.API
             builder.Services.AddScoped<IRegionRepository, SQLRegionRepository>();
             builder.Services.AddScoped<IWalkRepository, SQLWalkRepository>();
             builder.Services.AddScoped<ITokenRepository, TokenRepository>();
+            builder.Services.AddScoped<IImageRepository,LocalImageRepository>();
             builder.Services.AddAutoMapper(typeof(AutoMapperProfiles).Assembly);
 
             builder.Services.AddIdentityCore<IdentityUser>()
@@ -112,6 +115,11 @@ namespace NZWalks.API
 
             app.UseAuthorization();
 
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "Images")),
+                RequestPath = "/Images"
+            });
 
             app.MapControllers();
 

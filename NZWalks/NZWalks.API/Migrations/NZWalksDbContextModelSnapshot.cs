@@ -32,9 +32,6 @@ namespace NZWalks.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Num")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.ToTable("Difficulties");
@@ -43,21 +40,47 @@ namespace NZWalks.API.Migrations
                         new
                         {
                             Id = new Guid("826fe8f3-b854-408d-98c6-b87fd6b5bf71"),
-                            Name = "Easy",
-                            Num = 1
+                            Name = "Easy"
                         },
                         new
                         {
                             Id = new Guid("38c0290e-9078-4722-a5a0-a1d439aade10"),
-                            Name = "Medium",
-                            Num = 1
+                            Name = "Medium"
                         },
                         new
                         {
                             Id = new Guid("b24a87fc-e9a7-43b0-a80d-5e8e6cc438f2"),
-                            Name = "Hard",
-                            Num = 1
+                            Name = "Hard"
                         });
+                });
+
+            modelBuilder.Entity("NZWalks.API.Models.Domain.Image", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileExtention")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("FileSizeInBytes")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Images");
                 });
 
             modelBuilder.Entity("NZWalks.API.Models.Domain.Region", b =>
