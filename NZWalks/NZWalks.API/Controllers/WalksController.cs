@@ -8,6 +8,7 @@ using NZWalks.API.Repositories;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using System.Text.Json;
 
 namespace NZWalks.API.Controllers
 {
@@ -18,12 +19,15 @@ namespace NZWalks.API.Controllers
     {
         private readonly IMapper mapper;
         private readonly IWalkRepository walkRepository;
+        private readonly ILogger<WalksController> logger;
 
         //DI mapper
-        public WalksController(IMapper mapper, IWalkRepository walkRepository)
+        public WalksController(IMapper mapper, IWalkRepository walkRepository,
+            ILogger<WalksController> logger)
         {
             this.mapper = mapper;
             this.walkRepository = walkRepository;
+            this.logger = logger;
         }
         //Creat Method
         //httppost 
@@ -42,10 +46,18 @@ namespace NZWalks.API.Controllers
         }
         //get all values
         [HttpGet]
-        [Authorize(Roles ="Reader")]
+        //[Authorize(Roles ="Reader")]//临时注释，test logger
         public async Task<IActionResult> GetAll()
         {
+            //Add logging to Text File or Console
+            logger.LogInformation("GetAll Method of WalksController was invoked");
+            logger.LogWarning("this is warning log");
+            logger.LogError("this is error log");
+            //Use Global Exception Handling
+            throw new Exception("this is a new Exception");
             List<Walk> walks = await walkRepository.GetWalkAllAsync();
+            logger.LogInformation($"Finished GetAll Method of WalksController request with data: " +
+                $"{JsonSerializer.Serialize(walks)}");
             //Map walk Domain model to Dto
             return Ok(mapper.Map<List<WalkDto>>(walks));
         }

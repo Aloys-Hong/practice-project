@@ -17,22 +17,20 @@ namespace NZWalks.API.Controllers
     //[Authorize]
     public class RegionsController : ControllerBase
     {
-        private readonly NZWalksDbContext _dbContext;
-        private readonly IRegionRepository _regionRepository;
-        private readonly IMapper _mapper;
+        private readonly NZWalksDbContext dbContext;
+        private readonly IRegionRepository regionRepository;
+        private readonly IMapper mapper;
+        private readonly ILogger<RegionsController> logger;
 
-        public RegionsController(NZWalksDbContext dbContext, IRegionRepository regionRepository, IMapper mapper) 
+        public RegionsController(NZWalksDbContext dbContext,
+            IRegionRepository regionRepository, IMapper mapper,
+            ILogger<RegionsController> logger) 
         {
-            _dbContext = dbContext;
-            _regionRepository = regionRepository;
-            _mapper = mapper;
+            this.dbContext = dbContext;
+            this.regionRepository = regionRepository;
+            this.mapper = mapper;
+            this.logger = logger;
         }
-        /*
-        [HttpGet]
-        public IActionResult GetAll() {
-            var Regions = _dbContext.Regions.ToList();
-            return Ok(Regions);
-        }*/
         
         //Get Regions 
         //GET:/api/Regions?filterOn=Name&filterQuery=Track&&sortBy=Name&isAscending=true
@@ -43,14 +41,12 @@ namespace NZWalks.API.Controllers
         {
 
             //get data from domain models
-            var regionsDomain = await _regionRepository.GetAllAsync(filterOn,filterQuery,sortBy,
+            var regionsDomain = await regionRepository.GetAllAsync(filterOn,filterQuery,sortBy,
                 isAscending??true,pageNum,pageSize);
-            //var regionsDomain =  _dbContext.Regions.ToList();
             //map domain models to dto-models
-            var regionsDto = _mapper.Map<List<RegionDto>>(regionsDomain);
+            var regionsDto = mapper.Map<List<RegionDto>>(regionsDomain);
             
             return Ok(regionsDto);
-            
         }
 
         //GET SINGLE REGION BY ID
@@ -59,22 +55,14 @@ namespace NZWalks.API.Controllers
         [Authorize(Roles = "Reader")]
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
-            //var Region = _dbContext.Regions.Find(id);
             // Get regions Domain-Model from database
-            var regionDomain = await _regionRepository.GetByIdAsync(id);
+            var regionDomain = await regionRepository.GetByIdAsync(id);
             if (regionDomain == null)
             {
                 return NotFound();
             }
             //Map region domain-model to region dto
-            var regionsDto = _mapper.Map<RegionDto>(regionDomain);
-            /*var regionsDto = new RegionDto()
-            {
-                Id = regionDomain.Id,
-                Name = regionDomain.Name,
-                Code = regionDomain.Code,
-                RegionImageUrl = regionDomain.RegionImageUrl
-            };*/
+            var regionsDto = mapper.Map<RegionDto>(regionDomain);
             return Ok(regionsDto);
         }
         //use post Creat a Region 
@@ -85,25 +73,11 @@ namespace NZWalks.API.Controllers
         {
             //Map Region Dto to Region Domain Model
 
-            var regionDomainModel = _mapper.Map<Region>(addRegionRequestDto);
-            /*var regionDomainModel = new Region()
-            {
-                Code = addRegionRequestDto.Code,
-                Name = addRegionRequestDto.Name,
-                RegionImageUrl = addRegionRequestDto.RegionImageUrl
-            };*/
-
+            var regionDomainModel = mapper.Map<Region>(addRegionRequestDto);
             //Use Domain Model to Creat Region
-            await _regionRepository.CreatAsync(regionDomainModel);
+            await regionRepository.CreatAsync(regionDomainModel);
             //Map Domain Model back to Dto
-            var regionsDto = _mapper.Map<RegionDto>(regionDomainModel);
-            //var regionsDto = new RegionDto()
-            //{
-            //    Id = regionDomainModel.Id,
-            //    Name = regionDomainModel.Name,
-            //    Code = regionDomainModel.Code,
-            //    RegionImageUrl = regionDomainModel.RegionImageUrl
-            //};
+            var regionsDto = mapper.Map<RegionDto>(regionDomainModel);
             return CreatedAtAction(nameof(GetById), new { id = regionsDto.Id }, regionsDto);
         }
         [HttpPut]
@@ -114,25 +88,12 @@ namespace NZWalks.API.Controllers
         {
             //Update Region Domain Model 
             //TODO
-            var regionDomainModel = _mapper.Map<Region>(updateRegionReqestDto);
-            /*var regionDomainModel =  new Region()
-            {
-                Name = updateRegionReqestDto.Name,
-                Code = updateRegionReqestDto.Code,
-                RegionImageUrl = updateRegionReqestDto.RegionImageUrl
-            };*/
+            var regionDomainModel = mapper.Map<Region>(updateRegionReqestDto);
             //Check Region Domain Model by ID
-            await _regionRepository.UpdateAsync(regionDomainModel, id);
+            await regionRepository.UpdateAsync(regionDomainModel, id);
 
             //Map Region Domain Model to Dto
-            var regionDto = _mapper.Map<RegionDto>(regionDomainModel);
-            /*var regionDto = new RegionDto()
-            {
-                Id = regionDomainModel.Id,
-                Name = regionDomainModel.Name,
-                Code = regionDomainModel.Code,
-                RegionImageUrl = regionDomainModel.RegionImageUrl
-            };*/
+            var regionDto = mapper.Map<RegionDto>(regionDomainModel);
             return Ok(regionDto);//TODO
         }
         [HttpDelete]
@@ -141,7 +102,7 @@ namespace NZWalks.API.Controllers
         public async Task<IActionResult> Delete([FromRoute] Guid id)
         {
             //Check if Region Exist
-            var regionDomainModel = await _regionRepository.DeleteAsync(id);
+            var regionDomainModel = await regionRepository.DeleteAsync(id);
             //If you want return deleted items back to Dto,do following:
             var regionDto = new RegionDto()
             {
@@ -153,26 +114,5 @@ namespace NZWalks.API.Controllers
             return Ok(regionDto);
             //If NOT,Just Return OK();
         }
-
-        /*public IActionResult GetAllRegions()
-        {
-            var Regions = new List<Region>()
-            {
-                new Region() {
-                    Id = Guid.NewGuid(),
-                    Name = "Auckland Region",
-                    Code = "AKL",
-                    RegionImageUrl="",
-                },
-                new Region() {
-                    Id = Guid.NewGuid(),
-                    Name = "Auckland Region",
-                    Code = "AKL",
-                    RegionImageUrl="",
-                }
-            };
-        return Ok(Regions);
-
-        } */
     }
 }
