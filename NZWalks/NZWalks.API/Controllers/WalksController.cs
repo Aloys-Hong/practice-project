@@ -33,7 +33,7 @@ namespace NZWalks.API.Controllers
         //httppost 
         [HttpPost]
         [ValidateModel]
-        [Authorize(Roles ="Writer")]
+        //[Authorize(Roles ="Writer")]
         public async Task<IActionResult> Create([FromBody] AddWalkRequestDto addWalkRequestDto)
         {
             //Map Dto To Walk Domain Model
@@ -50,11 +50,12 @@ namespace NZWalks.API.Controllers
         public async Task<IActionResult> GetAll()
         {
             //Add logging to Text File or Console
-            logger.LogInformation("GetAll Method of WalksController was invoked");
-            logger.LogWarning("this is warning log");
-            logger.LogError("this is error log");
+            //logger.LogInformation("GetAll Method of WalksController was invoked");
+            //logger.LogWarning("this is warning log");
+            //logger.LogError("this is error log");
+
             //Use Global Exception Handling
-            throw new Exception("this is a new Exception");
+            //throw new Exception("this is a new Exception");
             List<Walk> walks = await walkRepository.GetWalkAllAsync();
             logger.LogInformation($"Finished GetAll Method of WalksController request with data: " +
                 $"{JsonSerializer.Serialize(walks)}");
@@ -64,7 +65,7 @@ namespace NZWalks.API.Controllers
         // get by Id
         [HttpGet]
         [Route("{id:Guid}")]
-        [Authorize(Roles ="Reader")]
+        //[Authorize(Roles ="Reader")]
         public async Task<IActionResult> GetById(Guid id)
         {
             var walkDomainModel = await walkRepository.GetWalkByIdAsync(id);
@@ -80,7 +81,7 @@ namespace NZWalks.API.Controllers
         [HttpPut]
         [Route("{id:Guid}")]
         [ValidateModel]
-        [Authorize(Roles ="Writer")]
+        //[Authorize(Roles ="Writer")]
         public async Task<IActionResult> UpdateWalkAsync(UpdateWalkRequestDto updateWalkRequestDto, Guid id)
         {
             //Map addWalkRequestDto to walkDomainModel
@@ -97,7 +98,7 @@ namespace NZWalks.API.Controllers
         //delete a value
         [HttpDelete]
         [Route("{id:Guid}")]
-        [Authorize(Roles ="Writer")]
+        //[Authorize(Roles ="Writer")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var deletedWalkDomainModel = await walkRepository.DeleteWalkByIdAsync(id);
